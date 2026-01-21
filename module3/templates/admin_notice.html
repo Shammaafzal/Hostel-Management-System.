@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel | Notices</title>
+    <style>
+        body { background: #0f172a; color: white; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .glass-card { background: rgba(255, 255, 255, 0.05); padding: 2rem; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); width: 400px; backdrop-filter: blur(10px); }
+        h2 { color: #a29bfe; margin-bottom: 1.5rem; }
+        input, textarea { width: 100%; padding: 12px; margin-bottom: 1rem; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: white; box-sizing: border-box; }
+        textarea { height: 120px; resize: none; }
+        button { width: 100%; padding: 12px; background: #6c5ce7; border: none; color: white; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #5649c0; }
+    </style>
+</head>
+<body>
+    <div class="glass-card">
+        <h2>Post Notice</h2>
+        <input type="text" id="noticeTitle" placeholder="Notice Title">
+        <textarea id="noticeMsg" placeholder="Type notice message here..."></textarea>
+        <button onclick="postNotice()">Publish Notice</button>
+    </div>
+
+    <script>
+        async function postNotice() {
+            const title = document.getElementById('noticeTitle').value;
+            const message = document.getElementById('noticeMsg').value;
+
+            const res = await fetch('/api/notices', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ title, message })
+            });
+
+            if(res.ok) {
+                alert("Notice Posted!");
+                location.href = '/student';
+            }
+        }
+    </script>
+</body>
+</html>

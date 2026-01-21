@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Room Search | Hostel RMI Service</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #a29bfe;
+            --accent: #6c5ce7;
+            --bg: #0f172a;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --input-bg: rgba(0, 0, 0, 0.2);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top right, #1e1b4b, #020617);
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2.5rem;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        h2 {
+            margin: 0 0 0.5rem 0;
+            color: var(--primary);
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+            display: block;
+        }
+
+        .input-group {
+            text-align: left;
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.75rem;
+            color: #cbd5e1;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: var(--input-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            box-sizing: border-box;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            padding: 1rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+            box-shadow: 0 10px 15px -3px rgba(108, 92, 231, 0.3);
+        }
+
+        button:hover {
+            background: #5649c0;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        /* Result Area */
+        .result-card {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            border-left: 4px solid var(--primary);
+            display: none; /* Hidden by default */
+            text-align: left;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-label {
+            color: var(--primary);
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 0.3rem;
+        }
+
+        .result-text {
+            display: block;
+            margin-bottom: 1.2rem;
+            color: #e2e8f0;
+            font-size: 1.05rem;
+            line-height: 1.4;
+        }
+
+        .result-text:last-child {
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Room Details</h2>
+    <span class="subtitle">Module 2: Distributed RMI Lookup</span>
+
+    <div class="input-group">
+        <label>Hostel Type</label>
+        <select id="hostelType">
+            <option value="boys">Boys Hostel</option>
+            <option value="girls">Girls Hostel</option>
+        </select>
+    </div>
+
+    <div class="input-group">
+        <label>Room Number</label>
+        <input type="number" id="roomNo" placeholder="Enter Room No (e.g., 101)">
+    </div>
+
+    <button onclick="fetchInfo()">Search Details</button>
+
+    <div id="resultBox" class="result-card">
+        <div class="result-label">Occupants / Room Info</div>
+        <span id="roomDetails" class="result-text"></span>
+        
+        <div class="result-label">Warden Details</div>
+        <span id="wardenDetails" class="result-text"></span>
+    </div>
+</div>
+
+<script>
+    async function fetchInfo() {
+        const hType = document.getElementById('hostelType').value;
+        const rNo = document.getElementById('roomNo').value;
+
+        if (!rNo) {
+            alert("Please enter a room number");
+            return;
+        }
+
+        const payload = {
+            hostel_type: hType,
+            room_no: rNo
+        };
+
+        try {
+            const response = await fetch('/get_room_info', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+            const box = document.getElementById('resultBox');
+            
+            // Matches the keys sent from rmi_bridge.py
+            if(data.room_details) {
+                document.getElementById('roomDetails').innerText = data.room_details;
+                document.getElementById('wardenDetails').innerText = data.warden_details;
+                box.style.display = 'block';
+            } else {
+                alert("Error: " + (data.error || "Room details not found in RMI Server"));
+                box.style.display = 'none';
+            }
+        } catch (error) {
+            console.error("Fetch Error:", error);
+            alert("Could not connect to Flask Bridge. Ensure rmi_bridge.py is running.");
+        }
+    }
+</script>
+
+</body>
+</html>

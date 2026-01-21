@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Upload Resource</title>
+</head>
+
+<body>
+
+    <h2>📤 Upload Academic Resource</h2>
+
+    <input type="file" id="fileInput">
+    <br><br>
+
+    <button onclick="uploadFile()">Upload</button>
+
+    <p id="msg"></p>
+
+    <br>
+    <a href="down.html">Go to Download Page</a>
+
+    <script>
+        function uploadFile() {
+            let file = document.getElementById("fileInput").files[0];
+            if (!file) {
+                alert("Please select a file");
+                return;
+            }
+
+            // Store file name in browser memory
+            let files = JSON.parse(localStorage.getItem("files")) || [];
+            files.push(file.name);
+            localStorage.setItem("files", JSON.stringify(files));
+
+            document.getElementById("msg").innerText =
+                "File '" + file.name + "' ready for sharing via Java Peer";
+        }
+    </script>
+
+</body>
+
+</html>

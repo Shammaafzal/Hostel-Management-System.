@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hostel Management | Complaints</title>
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --bg: #0f172a;
+            --glass: rgba(255, 255, 255, 0.05);
+            --text: #f8fafc;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', system-ui, sans-serif;
+            background: radial-gradient(circle at top left, #1e1b4b, #0f172a);
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2.5rem;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        h2 { margin: 0 0 0.5rem 0; color: var(--secondary); font-size: 1.8rem; }
+        p { margin-bottom: 2rem; color: #94a3b8; font-size: 0.9rem; }
+
+        .form-group { margin-bottom: 1.2rem; }
+        label { display: block; margin-bottom: 0.5rem; font-size: 0.85rem; font-weight: 500; color: #cbd5e1; }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.8rem;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            box-sizing: border-box;
+            transition: border 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            padding: 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.3s;
+            margin-top: 1rem;
+        }
+
+        button:hover { background: var(--secondary); transform: translateY(-2px); }
+
+        .status-box {
+            margin-top: 2rem;
+            background: #000;
+            padding: 1rem;
+            border-radius: 12px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            border-left: 4px solid var(--primary);
+            max-height: 100px;
+            overflow-y: auto;
+        }
+
+        .status-header { color: #64748b; margin-bottom: 0.5rem; display: block; }
+        #terminal-text { color: #4ade80; white-space: pre-line; }
+
+        /* --- SUCCESS MODAL --- */
+        #successModal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #1e293b;
+            padding: 3rem;
+            border-radius: 24px;
+            text-align: center;
+            border: 1px solid var(--primary);
+            transform: scale(0.9);
+            animation: popIn 0.3s forwards;
+        }
+        @keyframes popIn { to { transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Hostel Complaint Portal</h2>
+    <p>Module 1: Distributed Socket Communication</p>
+
+    <form id="complaintForm" onsubmit="event.preventDefault(); submitComplaint();">
+        <div class="form-group">
+            <label>Room Number</label>
+            <input type="text" id="room" placeholder="e.g. 101" required>
+        </div>
+
+        <div class="form-group">
+            <label>Hostel Name</label>
+            <select id="hostel">
+                <option value="Yagnavalkya Bhavanam">Yagnavalkya Bhavanam</option>
+                <option value="Gargi Bhavanam">Gargi Bhavanam</option>
+                <option value="Kaustikha Bhavanam">Kaustikha Bhavanam</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Category</label>
+            <select id="category">
+                <option value="Water">Water</option>
+                <option value="Electricity">Electricity</option>
+                <option value="Cleanliness">Cleanliness</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Description</label>
+            <textarea id="description" rows="3" placeholder="Describe the issue..." required></textarea>
+        </div>
+
+        <button type="submit" id="submitBtn">Submit to Socket Server</button>
+    </form>
+
+    <div class="status-box">
+        <span class="status-header">SOCKET_STATUS_LOG</span>
+        <span id="terminal-text">> Awaiting connection...</span>
+    </div>
+</div>
+
+<div id="successModal">
+    <div class="modal-content">
+        <div style="font-size: 60px; margin-bottom: 10px;">✅</div>
+        <h2 style="color: white;">Yes, Submitted!</h2>
+        <p style="color: #94a3b8;">Your complaint was routed through the Socket Server successfully.</p>
+        <button onclick="closeModal()" style="margin-top: 10px; width: auto; padding: 0.8rem 2rem;">Close</button>
+    </div>
+</div>
+
+<script>
+    async function submitComplaint() {
+        const btn = document.getElementById('submitBtn');
+        const terminal = document.getElementById('terminal-text');
+        
+        // Show loading state
+        btn.innerText = "Processing Socket Stream...";
+        btn.style.opacity = "0.7";
+
+        const data = {
+            room: document.getElementById('room').value,
+            hostel: document.getElementById('hostel').value,
+            category: document.getElementById('category').value,
+            desc: document.getElementById('description').value
+        };
+
+        try {
+            const response = await fetch('/submit_complaint', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (result.status === "Success") {
+                // Show custom pop-up
+                document.getElementById('successModal').style.display = 'flex';
+                // Update terminal log
+                terminal.innerText += `\n> [DATA_SENT]: ${data.room} | ${data.category}`;
+                terminal.innerText += `\n> [SERVER_ACK]: ${result.server_msg}`;
+            }
+        } catch (err) {
+            terminal.innerText += `\n> [ERROR]: Failed to reach Flask server.`;
+        } finally {
+            btn.innerText = "Submit to Socket Server";
+            btn.style.opacity = "1";
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('successModal').style.display = 'none';
+        document.getElementById('complaintForm').reset();
+    }
+</script>
+
+</body>
+</html>

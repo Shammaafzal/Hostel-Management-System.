@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hostel Management System - Dashboard</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --accent: #6c5ce7;
+            --text-main: #ffffff;
+            --text-dim: #94a3b8;
+            --success: #00b894;
+        }
+
+        body { 
+            background: var(--bg); 
+            color: var(--text-main); 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            padding: 40px;
+            margin: 0;
+        }
+
+        .header {
+            margin-bottom: 40px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 20px;
+        }
+
+        h1 { color: #a29bfe; font-size: 2.5rem; margin: 0; }
+        p { color: var(--text-dim); margin-top: 10px; }
+
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); 
+            gap: 25px; 
+        }
+
+        .card { 
+            background: var(--card-bg); 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            padding: 30px; 
+            border-radius: 20px; 
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover { 
+            background: rgba(108, 92, 231, 0.15); 
+            transform: translateY(-8px); 
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .tech-tag { 
+            align-self: flex-start;
+            font-size: 0.7rem; 
+            background: var(--accent); 
+            padding: 5px 12px; 
+            border-radius: 50px; 
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .card h3 { 
+            margin: 20px 0 10px 0; 
+            font-size: 1.4rem;
+            color: #efeeff;
+        }
+
+        .card p { 
+            font-size: 0.95rem; 
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .footer-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 15px;
+        }
+
+        .status { 
+            color: var(--success); 
+            font-size: 0.8rem; 
+            display: flex;
+            align-items: center;
+        }
+
+        .status::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            margin-right: 8px;
+            box-shadow: 0 0 10px var(--success);
+        }
+
+        .port-label {
+            color: var(--text-dim);
+            font-size: 0.8rem;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🏢 Hostel Distributed System</h1>
+        <p>Interactive Hub for Decentralized Services & Micro-modules</p>
+    </div>
+<div class="grid">
+    {% for mod in modules %}
+    <a href="{{ mod.url }}" class="card">
+        <span class="tech-tag">{{ mod.tech }}</span>
+        <h3>{{ mod.name }}</h3>
+        <p>{{ mod.desc }}</p>
+        <div class="footer-info">
+            <span class="status">System Active</span>
+            <span class="port-label">PORT: {{ mod.port }}</span>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>View Resources</title>
+    <style>
+        body { background: #0f172a; color: white; font-family: sans-serif; padding: 40px; }
+        .file-card { background: rgba(255,255,255,0.05); padding: 20px; border-radius: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; border: 1px solid rgba(255,255,255,0.1); }
+        .download-btn { background: #00b894; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; }
+        .nav { margin-bottom: 30px; }
+        .nav a { color: #a29bfe; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="nav"><a href="/">← Back to Upload</a></div>
+    <h1>🌐 Global Resource Marketplace</h1>
+    <div id="fileList">Loading files from peers...</div>
+
+    <script>
+        async function loadFiles() {
+            const res = await fetch('/network_list');
+            const files = await res.json();
+            const container = document.getElementById('fileList');
+            container.innerHTML = files.map(f => `
+                <div class="file-card">
+                    <div>
+                        <strong>${f.filename}</strong><br>
+                        <small style="color:#94a3b8">Owner Node: ${f.owner_ip}</small>
+                    </div>
+                    <a href="http://${f.owner_ip}/download/${f.filename}" class="download-btn" download>Download Directly</a>
+                </div>
+            `).join('');
+        }
+        setInterval(loadFiles, 3000); // Auto-refresh every 3 seconds
+        window.onload = loadFiles;
+    </script>
+</body>
+</html>
