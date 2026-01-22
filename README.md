@@ -1,84 +1,49 @@
-🏨 Distributed Hostel Management System
-A multi-modular distributed system designed to handle hostel operations using various communication protocols including TCP Sockets, Java RMI, REST APIs, and Peer-to-Peer (P2P) networking.
+1. Introduction
+Distributed Architecture: A multi-tier system that replaces traditional monolithic designs with a Microservices Architecture.
 
-🚀 System Architecture
-This project follows a Microservices Architecture. Each module is decoupled and runs on its own independent port, ensuring fault tolerance and scalability.
+Core Objectives: To demonstrate distributed computing principles such as Concurrency, Heterogeneity, and Fault Tolerance.
 
-🛠 Modules & Technologies
-1. Main Dashboard (Central Gateway)
-Technology: Python / Flask
+Functional Scope: Manages student complaints, room allocation, administrative notices, and decentralized file sharing.
 
-Port: 8000
+2. Methodology
+Service Decoupling: Each module operates as an independent service on a unique port to ensure that a failure in one does not crash the entire system.
 
-Description: The primary user interface that acts as a bridge to all distributed services.
+Communication Models:
 
-2. Module 1: Complaint System (Client-Server)
-Technology: TCP Sockets
+Client-Server: Used for centralized dashboard management and the Socket-based complaint system.
 
-Port: 9999
+Hybrid Middleware: A Python-to-Java bridge that invokes remote methods via Java RMI.
 
-Description: A real-time socket-based system for students to stream complaints directly to the warden's server.
+Stateless REST: An HTTP-based API for broadcasting notices.
 
-3. Module 2: Room Management (Java RMI Bridge)
-Technology: Java RMI + Python Subprocess
+True Peer-to-Peer (P2P): A decentralized model where nodes act as both client and server to transfer files directly.
 
-Port: 1099 (RMI) & 8080 (Bridge)
+Concurrency Management: Uses multi-threading to handle simultaneous incoming connections in the Socket and P2P modules.
 
-Description: Uses Remote Method Invocation to handle sensitive room data logic. A Flask bridge captures Java output using a RESULT_MARKER| system.
+3. Technologies & Versions
+Programming Languages:
 
-4. Module 3: Notice Board (REST API)
-Technology: HTTP / REST
+Python (v3.12.x): Used for Flask, Socket programming, and the P2P logic.
 
-Port: 8081
+Java (JDK 17/21): Used for the RMI (Remote Method Invocation) backend.
 
-Description: A stateless service allowing wardens to broadcast notices via JSON payloads.
+Frameworks: Flask (v3.0.x) for web routing and RESTful services.
 
-5. Module 4: Decentralized File Sharing (True P2P)
-Technology: Multi-threaded TCP Sockets
+Protocols:
 
-Ports: 5006, 5007 (Dynamic)
+TCP/IP Sockets: For low-level, reliable data streaming.
 
-Description: A Peer-to-Peer network where every node acts as both a client and a server. It uses threading to listen for and send files simultaneously without a central authority.
+HTTP: For the web interface and API requests.
 
-💻 Installation & Setup
-Prerequisites
-Python 3.12+
+JRMP (Java Remote Method Protocol): For RMI communication.
 
-Java JDK 17+
+Version Control: Git/GitHub for distributed code management and collaboration.
 
-pip install flask flask-cors
+4. Conclusion
+Resilience: The system is fault-tolerant; the P2P and Complaint modules remain functional even if the central Dashboard is offline.
 
-Running the System
-To demonstrate the distributed nature, open separate terminals for each:
+Scalability: New modules or nodes can be added to the network by simply assigning new ports without reconfiguring the entire core.
 
-Start RMI Server:
+Successful Integration: Proved that heterogeneous environments (Python and Java) can communicate effectively through middleware bridges.
 
-Bash
-
-cd module2 && javac *.java && java RMIServer
-Start RMI Bridge:
-
-Bash
-
-python rmi_bridge.py
-Start P2P Nodes:
-
-Bash
-
-# Terminal 1
-python p2p_node.py 5006
-# Terminal 2
-python p2p_node.py 5007
-Start Dashboard:
-
-Bash
-
-python main_dashboard.py
-📈 Key Distributed Concepts Demonstrated
-Decentralization: Demonstrated in Module 4 (P2P).
-
-Heterogeneity: Integrating Python and Java via RMI.
-
-Concurrency: Using threading to handle multiple socket connections.
-
-Transparency: The RMI client calls methods as if they were local, hiding the network complexity.
+Decentralization: The P2P module successfully eliminated the central server bottleneck for heavy file transfers.
